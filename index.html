@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Mi Amor ❤️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#F5E8DC;
+  font-family:'Georgia',serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.card{
+  background:#FDF6EF;
+  border-radius:20px;
+  padding:36px;
+  max-width:680px;
+  width:100%;
+  box-shadow:0 4px 24px rgba(0,0,0,0.08);
+  border:1px solid #f0ddd0;
+}
+.top{
+  display:flex;
+  align-items:flex-start;
+  gap:28px;
+  margin-bottom:24px;
+}
+.texto{flex:1;}
+.texto h2{
+  font-size:15px;
+  color:#8b5e52;
+  font-weight:600;
+  margin-bottom:14px;
+  font-style:italic;
+}
+.texto p{
+  font-size:14px;
+  color:#5C4033;
+  line-height:1.9;
+}
+.arbol-wrap{
+  width:190px;
+  flex-shrink:0;
+}
+canvas#arbol{
+  width:190px;
+  height:210px;
+}
+.divider{
+  border:none;
+  border-top:1px solid #e8d5c4;
+  margin:22px 0;
+}
+.contador-label{
+  font-size:12px;
+  color:#b08070;
+  margin-bottom:8px;
+}
+.contador{
+  display:flex;
+  gap:14px;
+  align-items:baseline;
+  flex-wrap:wrap;
+}
+.num{
+  font-size:36px;
+  font-weight:700;
+  color:#5C4033;
+  line-height:1;
+}
+.unit{
+  font-size:12px;
+  color:#b08070;
+}
+.btns{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+  flex-wrap:wrap;
+}
+button{
+  background:#ff6b8a;
+  color:white;
+  border:none;
+  padding:11px 20px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:14px;
+  font-family:inherit;
+  transition:transform 0.15s;
+}
+button:hover{transform:scale(1.04);}
+#mensaje{
+  margin-top:16px;
+  font-size:20px;
+  color:#e05070;
+  font-weight:600;
+  min-height:30px;
+  text-align:center;
+}
+#letras-box{
+  margin-top:20px;
+  background:#fff0f3;
+  border-radius:14px;
+  padding:18px 22px;
+  border:1px solid #f5c6cb;
+  min-height:70px;
+  text-align:center;
+}
+.linea-actual{
+  font-size:17px;
+  color:#c0395a;
+  font-weight:600;
+  font-style:italic;
+  line-height:1.7;
+  animation:aparecer 0.5s ease;
+}
+.linea-siguiente{
+  font-size:13px;
+  color:#d4849a;
+  margin-top:6px;
+  font-style:italic;
+}
+@keyframes desaparecer{
+  from{opacity:0;transform:translateY(8px);}
+  to{opacity:1;transform:translateY(0);}
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <div class="texto">
+      <h2>Para el amor de mi vida:</h2>
+      <p>
+        Si pudiera elegir un lugar seguro,<br>
+        sería a tu lado.<br><br>
+        Cada día contigo es especial<br>
+        y mi amor por ti crece más y más.
+      </p>
+    </div>
+    <div class="arbol-wrap">
+      <canvas id="arbol" width="190" height="210"></canvas>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="contador-label">Mi amor por ti comenzó hace... 🧡</div>
+  <div class="contador" id="contador"></div>
+
+  <div id="mensaje"></div>
+
+  <div class="btns">
+    <button onclick="mostrarAmor()">❤️ Haz clic aquí</button>
+    <button id="btnMusica" onclick="toggleMusica()">🎵 Reproducir nuestra canción</button>
+  </div>
+
+  <div id="letras-box">
+    <div class="linea-actual" id="linea-actual">♪ Presiona reproducir para ver las letras ♪</div>
+    <div class="linea-siguiente" id="linea-siguiente"></div>
+  </div>
+
+  <audio id="musica">
+    <source src="musica.mp3" type="audio/mpeg">
+    <source src="musica.mp3.mp3" type="audio/mpeg">
+  </audio>
+</div>
+
+<script>
+/* ── Árbol ── */
+const canvas = document.getElementById('arbol');
+const ctx = canvas.getContext('2d');
+function dentroCorazon(x,y){const v=x*x+y*y-1;return v*v*v-x*x*y*y*y<=0;}
+function dibujarCorazoncito(ctx,x,y,r,color,ang){
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=color;
+  ctx.beginPath();ctx.moveTo(0,-r*.5);
+  ctx.bezierCurveTo(r*.5,-r*1.2,r*1.2,-r*.3,0,r*.8);
+  ctx.bezierCurveTo(-r*1.2,-r*.3,-r*.5,-r*1.2,0,-r*.5);
+  ctx.fill();ctx.restore();
+}
+function dibujarArbol(){
+  ctx.clearRect(0,0,190,210);
+  ctx.fillStyle='#5fa07a';
+  ctx.fillRect(87,145,16,60); 
+  const colores=['#ff4d6d','#ff85a1','#ffc2d1','#f72585','#ff6b6b','#ffd6e0','#e040fb','#ff9f1c','#ffbe0b','#fb5607','#c77dff','#80b918','#ff006e','#8338ec','#3a86ff'];
+  for(let i=0;i<150;i++){
+    const x=15+Math.random()*160,y=5+Math.random()*140,r=4+Math.random()*10;
+    const c=colores[Math.floor(Math.random()*colores.length)];
+    const ang=(Math.random()-.5)*Math.PI*2;
+    const dx=(x-95)*.016,dy=(y-78)*.016;
+    if(dentroCorazon(dx,dy))dibujarCorazoncito(ctx,x,y,r,c,ang);
+  }
+}
+dibujarArbol();
+
+/* ── Mensaje ── */
+function mostrarAmor(){
+  document.getElementById("mensaje").innerHTML="💖 Te amo muchísimo 💖";
+}
+
+/* ── Contador ── */
+const inicio=new Date("2025-06-18T00:00:00");
+function actualizarTiempo(){
+  const diff=new Date()-inicio;
+  const dias=Math.floor(diff/(1000*60*60*24));
+  const horas=Math.floor((diff/(1000*60*60))%24);
+  const minutos=Math.floor((diff/(1000*60))%60);
+  const segundos=Math.floor((diff/1000)%60);
+  document.getElementById("contador").innerHTML=
+    `<span class="num">${dias}</span><span class="unit">días</span>
+     <span class="num">${horas}</span><span class="unit">horas</span>
+     <span class="num">${minutos}</span><span class="unit">minutos</span>
+     <span class="num">${segundos}</span><span class="unit">segundos</span>`;
+}
+setInterval(actualizarTiempo,1000);
+actualizarTiempo();
+
+/* ── Letras Sincronizadas (Toda la canción) ── */
+const letras = [
+  [1,   "♪ (Intro - Nate Dogg & 50 Cent) ♪"],
+  [12,  "♪ Tengo preguntas para ti, infórmame ♪"],
+  [23,  "♪ Tengo 21 preguntas y todas son sobre nosotros... ♪"],
+  [33,  "♪ Niña, es fácil amarme ahora ♪"],
+  [36,  "♪ ¿Me amarías si estuviera en la ruina? ♪"],
+  [39,  "♪ ¿Aún me tendrías cariño? ♪"],
+  [43,  "♪ Niña, es fácil amarme ahora ♪"],
+  [46,  "♪ ¿Me amarías si estuviera en la ruina? ♪"],
+  [49,  "♪ ¿Aún me tendrías cariño? ♪"],
+  [53,  "♪ Si mañana cayera, ¿aún me amarías? ♪"],
+  [56,  "♪ Si no oliera tan bien, ¿aún me abrazarías? ♪"],
+  [59,  "♪ Si me encerraran y me dieran 25 años... ♪"],
+  [62,  "♪ ¿Podrías apoyarme mentalmente? ♪"],
+  [65,  "♪ Si volviera a un carro viejo en vez del Benz ♪"],
+  [68,  "♪ ¿Desaparecerías como algunos amigos? ♪"],
+  [72,  "♪ Si saliera herido, ¿estarías a mi lado? ♪"],
+  [75,  "♪ Si fuera hora de actuar, ¿estarías conmigo? ♪"],
+  [79,  "♪ Si no rapeara y trabajara en Burger King ♪"],
+  [82,  "♪ ¿Te daría vergüenza decirles que me quieres? ♪"],
+  [86,  "♪ Si te escribiera una carta de amor, ¿responderías? ♪"],
+  [89,  "♪ Podríamos tomar algo, una copa nocturna ♪"],
+  [92,  "♪ Y hacer lo que te gusta, sé que te gusta ♪"],
+  [95,  "♪ Niña, es fácil amarme ahora ♪"],
+  [98,  "♪ ¿Me amarías si estuviera en la ruina? ♪"],
+  [101, "♪ ¿Aún me tendrías cariño? ♪"],
+  [104, "♪ Niña, es fácil amarme ahora ♪"],
+  [107, "♪ ¿Me amarías si estuviera en la ruina? ♪"],
+  [110, "♪ ¿Aún me tendrías cariño? ♪"],
+  [114, "♪ Ahora dime, ¿serías un sueño o una pesadilla? ♪"],
+  [118, "♪ Si me vieras en una pelea con otra persona... ♪"],
+  [121, "♪ ¿Te quedarías ahí a mirar o me ayudarías? ♪"],
+  [124, "♪ Si pierdo los estribos, ¿me calmarías? ♪"],
+  [127, "♪ Si te hablo de mis secretos, ¿los guardarías? ♪"],
+  [130, "♪ Si te digo que te amo, ¿tú también me amarías? ♪"],
+  [134, "♪ Sé que mi estilo de vida es un poco acelerado ♪"],
+  [137, "♪ Pero tú me haces querer bajar la velocidad ♪"],
+  [140, "♪ Me encanta cuando estás cerca ♪"],
+  [142, "♪ Cuando sueñas conmigo, ¿me ves con corona? ♪"],
+  [145, "♪ ¿O me ves en la calle pidiendo monedas? ♪"],
+  [148, "♪ Eres mi confidente, mi todo, mi mayor apoyo ♪"],
+  [151, "♪ Si te confieso mis miedos, ¿te burlarías de mí? ♪"],
+  [155, "♪ Niña, es fácil amarme ahora ♪"],
+  [158, "♪ ¿Me amarías si estuviera en la ruina? ♪"],
+  [161, "♪ ¿Aún me tendrías cariño? ♪"],
+  [165, "♪ Niña, es fácil amarme ahora ♪"],
+  [168, "♪ ¿Me amarías si estuviera en la ruina? ♪"],
+  [171, "♪ ¿Aún me tendrías cariño? ♪"],
+  [175, "♪ (Puente - Nate Dogg) ♪"],
+  [176, "♪ Si estuviera en la ruina, ¿me seguirías queriendo? ♪"],
+  [182, "♪ Si no tuviera nada, ¿seguirías aquí? ♪"],
+  [189, "♪ ¿Estarías a mi lado en las malas? ♪"],
+  [195, "♪ Dime, ¿estarías ahí si lo perdiera todo? ♪"],
+  [199, "♪ Niña, es fácil amarme ahora ♪"],
+  [202, "♪ ¿Me amarías si estuviera en la ruina? ♪"],
+  [205, "♪ ¿Aún me tendrías cariño? ♪"],
+  [209, "♪ Niña, es fácil amarme ahora ♪"],
+  [212, "♪ ¿Me amarías si estuviera en la ruina? ♪"],
+  [215, "♪ ¿Aún me tendrías cariño? ♪"],
+  [220, "♪ (Outro) Confía en mí, te amo... ♪"]
+];
+
+const audio = document.getElementById('musica');
+const elActual = document.getElementById('linea-actual');
+const elSig = document.getElementById('linea-siguiente');
+let letraActual = -1;
+
+function toggleMusica(){
+  const btn = document.getElementById('btnMusica');
+  if(audio.paused){
+    audio.play().catch(err => {
+      console.log("Error al reproducir audio: ", err);
+    });
+    btn.textContent = '⏸ Pausar canción';
+  } else {
+    audio.pause();
+    btn.textContent = '🎵 Reproducir nuestra canción';
+  }
+}
+
+audio.addEventListener('timeupdate', () => {
+  const t = audio.currentTime;
+
+  // Ajustado para que dure toda la canción (hasta el segundo 230)
+  if(t < 0 || t > 230){
+    elActual.textContent = '♪ Presiona reproducir para ver las letras ♪';
+    elSig.textContent = '';
+    letraActual = -1;
+    return;
+  }
+
+  let idx = -1;
+  for(let i = 0; i < letras.length; i++){
+    if(t >= letras[i][0]) idx = i;
+  }
+
+  if(idx >= 0 && idx !== letraActual){
+    letraActual = idx;
+    
+    elActual.style.animation = 'none';
+    void elActual.offsetWidth; 
+    elActual.style.animation = 'aparecer 0.5s ease';
+    
+    elActual.textContent = letras[idx][1];
+    
+    if (letras[idx+1]) {
+      elSig.textContent = letras[idx+1][1].replace('♪ ', '').replace(' ♪', '');
+    } else {
+      elSig.textContent = '';
+    }
+  }
+});
+</script>
+</body>
+</html>
